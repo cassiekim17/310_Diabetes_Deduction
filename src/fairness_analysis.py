@@ -154,3 +154,10 @@ for attribute, metric in charts:
 
 print("\n=== FAIRNESS ANALYSIS ===")
 print(gaps_df[gaps_df["Model"] != "Dummy Baseline"].round(4).to_string(index=False))
+
+# 8. Compare average disparities across models
+fairness_summary = gaps_df[gaps_df["Model"] != "Dummy Baseline"].groupby("Model")["Difference"].mean()
+
+print("\n=== AVERAGE DISPARITY BY MODEL ===")
+print(fairness_summary.sort_values().round(4).to_string(header=False))
+print("\nModel with lowest average disparity:", fairness_summary.idxmin())
