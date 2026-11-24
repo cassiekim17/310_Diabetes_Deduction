@@ -183,4 +183,4 @@ for attribute in ["Age Group", "Sex"]:
         disparity = high_val - low_val
         
         print(f"{metric} Disparity: {high_group} is highest at {high_val*100:.2f}%, {low_group} is lowest at {low_val*100:.2f}%.")
-        print(f"Total Disparity (Fairness Difference): {high_val*100:.2f}% - {low_val*100:.2f}% = {disparity*100:.2f}%")
+        print(f"-> Total Disparity (Fairness Difference): {high_val*100:.2f}% - {low_val*100:.2f}% = {disparity*100:.2f}%\n")
