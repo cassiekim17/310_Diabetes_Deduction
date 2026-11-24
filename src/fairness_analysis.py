@@ -161,3 +161,26 @@ fairness_summary = gaps_df[gaps_df["Model"] != "Dummy Baseline"].groupby("Model"
 print("\n=== AVERAGE DISPARITY BY MODEL ===")
 print(fairness_summary.sort_values().round(4).to_string(header=False))
 print("\nModel with lowest average disparity:", fairness_summary.idxmin())
+
+print("\n=========================================================")
+print("=== RANDOM FOREST (SELECTED MODEL) FAIRNESS BREAKDOWN ===")
+print("=========================================================")
+rf_results = results_df[results_df["Model"] == "Random Forest"]
+for attribute in ["Age Group", "Sex"]:
+    print(f"\n--- {attribute} ---")
+    subset = rf_results[rf_results["Attribute"] == attribute].sort_values("Group")
+
+    subset_display = subset[["Group", "Group Count", "Recall", "False Positive Rate"]].copy()
+    subset_display["Recall"] = (subset_display["Recall"] * 100).round(2).astype(str) + "%"
+    subset_display["False Positive Rate"] = (subset_display["False Positive Rate"] * 100).round(2).astype(str) + "%"
+    print(subset_display.to_string(index=False))
+
+    for metric in ["Recall", "False Positive Rate"]:
+        low_val = subset[metric].min()
+        high_val = subset[metric].max()
+        low_group = subset[subset[metric] == low_val]["Group"].values[0]
+        high_group = subset[subset[metric] == high_val]["Group"].values[0]
+        disparity = high_val - low_val
+        
+        print(f"{metric} Disparity: {high_group} is highest at {high_val*100:.2f}%, {low_group} is lowest at {low_val*100:.2f}%.")
+        print(f"Total Disparity (Fairness Difference): {high_val*100:.2f}% - {low_val*100:.2f}% = {disparity*100:.2f}%")
