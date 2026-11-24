@@ -5,7 +5,7 @@
 Install the required Python libraries:
 
 ```bash
-python3 -m pip install pandas numpy matplotlib pyarrow scikit-learn
+python3 -m pip install pandas numpy matplotlib pyarrow scikit-learn joblib
 ```
 
 ## 1. Prepare the Dataset
@@ -20,8 +20,11 @@ Place `diabetes_binary_health_indicators_BRFSS2015.csv` in the `data/` folder.
 │   └── diabetes_binary_health_indicators_BRFSS2015.csv
 ├── src/
 │   ├── data_cleaning.py
-│   └── train_models.py
-└── results/
+│   ├── train_models.py
+│   └── tune_models.py
+├── results/
+├── models/
+└── README.md
 ```
 
 ## 2. Data Cleaning
@@ -34,45 +37,106 @@ python3 src/data_cleaning.py
 
 The script:
 - Checks missing values and duplicate records.
-- Removes duplicate rows.
+- Removes exact duplicate rows.
 - Generates feature statistics and class distribution summaries.
 - Converts the cleaned dataset to Parquet format.
 
-### Output Files
+### Dataset Summary
 
-Generated in `results/`:
+| Description | Count |
+|---|---:|
+| Original records | 253,680 |
+| Duplicate rows removed | 24,206 |
+| Cleaned records | 229,474 |
+| Input features | 21 |
+| Missing values | 0 |
 
-- `cleaned_diabetes.parquet` — cleaned dataset used for model training
-- `cleaning_summary.csv` — data cleaning summary
-- `feature_summary.csv` — descriptive statistics
-- `class_distribution.csv` — class counts and percentages
-- `class_distribution.png` — class distribution visualization
+### Generated Files
 
-## 3. Model Training
+Saved in `results/`:
 
-After data cleaning, run:
+- `cleaned_diabetes.parquet`
+- `cleaning_summary.csv`
+- `feature_summary.csv`
+- `class_distribution.csv`
+- `class_distribution.png`
+
+## 3. Initial Model Training
+
+Run:
 
 ```bash
 python3 src/train_models.py
 ```
 
 The script:
-- Loads `cleaned_diabetes.parquet`.
-- Splits data into 80% training and 20% testing.
-- Runs 5-Fold Stratified Cross-validation.
-- Evaluates the Dummy Baseline and Decision Tree models.
+- Loads the cleaned Parquet dataset.
+- Performs an 80/20 stratified train-test split.
+- Applies 5-Fold Stratified Cross-validation to the training set.
+- Compares Dummy Baseline, Logistic Regression, Decision Tree, Random Forest, and KNN.
+- Saves the comparison results to `results/model_comparison.csv`.
 
-### Output File
+### Initial Cross-validation Results
 
-- `results/initial_model_comparison.csv` — model evaluation metrics
+| Model | Accuracy | Precision | Recall | F1 | Average Precision |
+|---|---:|---:|---:|---:|---:|
+| Dummy Baseline | 0.8471 | 0.0000 | 0.0000 | 0.0000 | 0.1529 |
+| Logistic Regression | 0.8504 | 0.5399 | 0.1486 | 0.2330 | 0.4056 |
+| Decision Tree | 0.8515 | 0.5922 | 0.0942 | 0.1625 | 0.3814 |
+| Random Forest | 0.8522 | 0.6247 | 0.0849 | 0.1495 | 0.4274 |
+| KNN | 0.8412 | 0.4432 | 0.1481 | 0.2220 | 0.3292 |
 
-## 4. Run the Complete Process
+## 4. Hyperparameter Tuning
 
-From the project root directory:
+Run:
+
+```bash
+python3 src/tune_models.py
+```
+
+The script:
+- Performs GridSearchCV with 5-Fold Stratified Cross-validation.
+- Tunes Logistic Regression, Decision Tree, Random Forest, and KNN.
+- Uses Average Precision as the model selection metric.
+- Refits each model using its best parameters on the full training set.
+- Saves the fitted models and selects the best-performing model.
+
+### Tuning Results
+
+| Model | Best CV Average Precision | Best Parameters |
+|---|---:|---|
+| **Random Forest** | **0.4287** | `max_depth=12`, `min_samples_leaf=20`, `class_weight=None`, `n_estimators=80` |
+| Decision Tree | 0.4078 | `max_depth=10`, `min_samples_leaf=50`, `class_weight=balanced` |
+| Logistic Regression | 0.4056 | `C=0.1`, `class_weight=None`, `solver=liblinear` |
+| KNN | 0.3664 | `n_neighbors=25`, `weights=uniform` |
+
+**Selected model: Random Forest**, based on the highest cross-validation Average Precision.
+
+### Generated Files
+
+```text
+results/
+└── tuning_results.csv
+
+models/
+├── logistic_regression.joblib
+├── decision_tree.joblib
+├── random_forest.joblib
+├── knn.joblib
+├── best_model.joblib
+└── model_metadata.json
+```
+
+## 5. Run the Complete Training Pipeline
+
+From the project root:
 
 ```bash
 python3 src/data_cleaning.py
 python3 src/train_models.py
+python3 src/tune_models.py
 ```
 
-The cleaned Parquet dataset and evaluation results will be generated automatically.
+The original CSV must be available in `data/` before running the scripts.
+
+The raw dataset, cleaned Parquet file, and trained `.joblib` files may be excluded from Git tracking and must be generated locally or shared separately.
