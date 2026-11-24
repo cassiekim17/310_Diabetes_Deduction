@@ -1,0 +1,6 @@
+{
+  "selected_model": "Random Forest",
+  "selection_metric": "average_precision",
+  "cv_score": 0.4287152667912196,
+  "test_evaluated": false
+}

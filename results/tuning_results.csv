@@ -1,0 +1,5 @@
+Model,CV Average Precision,Best Parameters,Model File
+Random Forest,0.4287152667912196,"{""class_weight"": null, ""max_depth"": 12, ""min_samples_leaf"": 20}",random_forest.joblib
+Decision Tree,0.4077574524350068,"{""class_weight"": ""balanced"", ""max_depth"": 10, ""min_samples_leaf"": 50}",decision_tree.joblib
+Logistic Regression,0.40562692273746725,"{""classifier__C"": 0.1, ""classifier__class_weight"": null}",logistic_regression.joblib
+KNN,0.3664034209781082,"{""classifier__n_neighbors"": 25, ""classifier__weights"": ""uniform""}",knn.joblib
