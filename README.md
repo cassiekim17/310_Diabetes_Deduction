@@ -5,7 +5,7 @@
 Install the required Python libraries:
 
 ```bash
-python3 -m pip install pandas numpy matplotlib pyarrow scikit-learn joblib
+python3 -m pip install -r requirements.txt
 ```
 
 ## 1. Prepare the Dataset
