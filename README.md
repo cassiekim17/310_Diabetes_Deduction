@@ -21,9 +21,11 @@ Place `diabetes_binary_health_indicators_BRFSS2015.csv` in the `data/` folder.
 ├── src/
 │   ├── data_cleaning.py
 │   ├── train_models.py
-│   └── tune_models.py
+│   ├── tune_models.py
+│   └── fairness_analysis.py
 ├── results/
 ├── models/
+├── requirements.txt
 └── README.md
 ```
 
